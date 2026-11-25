@@ -1,18 +1,23 @@
 from fastapi import FastAPI
 
+from app.core.config import get_settings
+
+settings = get_settings()
+
 app = FastAPI(
-    title="MissionHub API",
+    title=f"{settings.app_name} API",
     description="Cloud-Based Autonomous Robot Mission Orchestration Platform",
-    version="0.1.0",
+    version=settings.app_version,
+    debug=settings.app_debug,
 )
 
 
 @app.get("/", tags=["System"])
 def root():
     return {
-        "service": "MissionHub",
-        "version": "0.1.0",
-        "message": "Welcome to MissionHub API",
+        "service": settings.app_name,
+        "version": settings.app_version,
+        "message": f"Welcome to {settings.app_name} API",
     }
 
 
