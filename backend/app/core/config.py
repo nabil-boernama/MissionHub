@@ -23,6 +23,13 @@ class Settings(BaseSettings):
     postgres_user: str
     postgres_password: SecretStr
 
+    # AWS Configuration
+    aws_region: str = "us-east-1"
+
+    # DynamoDB Configuration
+    dynamodb_endpoint_url: str | None = None
+    dynamodb_missions_table: str = "missionhub-missions"
+
     model_config = SettingsConfigDict(
         env_file=ROOT_DIR / ".env",
         env_file_encoding="utf-8",
