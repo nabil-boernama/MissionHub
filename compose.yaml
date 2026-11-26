@@ -22,6 +22,18 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+  
+  dynamodb-local:
+    image: amazon/dynamodb-local:latest
+    container_name: missionhub-dynamodb
+    command: "-jar DynamoDBLocal.jar -sharedDb -dbPath ./data"
+    working_dir: /home/dynamodblocal
+    ports:
+      - "127.0.0.1:8001:8000"
+    volumes:
+      - dynamodb_data:/home/dynamodblocal/data
+    restart: unless-stopped
 
 volumes:
   postgres_data:
+  dynamodb_data:
