@@ -1,9 +1,12 @@
+import logging
+
+from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import FastAPI, HTTPException
-from sqlalchemy import text
-from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import get_settings
-from app.core.database import engine
+from app.core.dynamodb import get_missions_table
+
+logger = logging.getLogger(__name__)
 
 settings = get_settings()
 
@@ -32,19 +35,32 @@ def health_check():
     }
 
 
-@app.get("/ready", tags=["System"])
+@app.get("/ready", tags=["Health"])
 def readiness_check():
     try:
-        with engine.connect() as connection:
-            connection.execute(text("SELECT 1"))
+        table = get_missions_table()
+        table.load()
 
-        return {
-            "status": "ready",
-            "database": "connected",
-        }
+        if table.table_status != "ACTIVE":
+            logger.warning(
+                "DynamoDB table is not active: %s",
+                table.table_status,
+            )
 
-    except SQLAlchemyError as exc:
+            raise HTTPException(
+                status_code=503,
+                detail="Application is not ready",
+            )
+
+    except (BotoCoreError, ClientError) as exc:
+        logger.exception("DynamoDB readiness check failed")
+
         raise HTTPException(
             status_code=503,
-            detail="Database unavailable",
+            detail="Application is not ready",
         ) from exc
+
+    return {
+        "status": "ready",
+        "database": "connected",
+    }

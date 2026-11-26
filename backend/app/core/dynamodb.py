@@ -1,12 +1,9 @@
-from functools import lru_cache
-
 import boto3
 from botocore.config import Config
 
 from app.core.config import get_settings
 
 
-@lru_cache(maxsize=1)
 def get_dynamodb_resource():
     settings = get_settings()
 
@@ -19,8 +16,10 @@ def get_dynamodb_resource():
         },
     )
 
+    session = boto3.session.Session()
+
     if settings.dynamodb_endpoint_url:
-        return boto3.resource(
+        return session.resource(
             "dynamodb",
             endpoint_url=settings.dynamodb_endpoint_url,
             region_name=settings.aws_region,
@@ -29,7 +28,7 @@ def get_dynamodb_resource():
             config=config,
         )
 
-    return boto3.resource(
+    return session.resource(
         "dynamodb",
         region_name=settings.aws_region,
         config=config,
