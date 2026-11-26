@@ -38,3 +38,7 @@ Thumbs.db
 *.tfstate
 *.tfstate.*
 *.tfvars
+
+# Deployment artifacts
+/dist/
+/backend/build/
