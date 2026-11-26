@@ -1,0 +1,28 @@
+AWSTemplateFormatVersion: "2010-09-09"
+
+Description: MissionHub CloudFormation feasibility test
+
+Resources:
+  ValidationTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: missionhub-cfn-validation
+
+      BillingMode: PAY_PER_REQUEST
+
+      AttributeDefinitions:
+        - AttributeName: mission_id
+          AttributeType: S
+
+      KeySchema:
+        - AttributeName: mission_id
+          KeyType: HASH
+
+Outputs:
+  TableName:
+    Description: Validation table name
+    Value: !Ref ValidationTable
+
+  TableArn:
+    Description: Validation table ARN
+    Value: !GetAtt ValidationTable.Arn
