@@ -1,0 +1,158 @@
+AWSTemplateFormatVersion: "2010-09-09"
+
+Description: MissionHub serverless backend infrastructure
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: missionhub
+
+  ArtifactBucket:
+    Type: String
+    Description: S3 bucket containing the Lambda deployment package
+
+  ArtifactKey:
+    Type: String
+    Description: S3 object key of the Lambda deployment package
+
+  LambdaExecutionRoleArn:
+    Type: String
+    Description: ARN of the existing Lambda execution role
+
+  AppVersion:
+    Type: String
+    Default: "0.1.0"
+
+  LambdaMemorySize:
+    Type: Number
+    Default: 256
+
+  LambdaTimeout:
+    Type: Number
+    Default: 30
+
+Resources:
+
+  # ==========================
+  # DynamoDB
+  # ==========================
+
+  MissionsTable:
+    Type: AWS::DynamoDB::Table
+
+    Properties:
+      TableName: !Sub "${ProjectName}-missions"
+
+      BillingMode: PAY_PER_REQUEST
+
+      AttributeDefinitions:
+        - AttributeName: mission_id
+          AttributeType: S
+
+      KeySchema:
+        - AttributeName: mission_id
+          KeyType: HASH
+
+      SSESpecification:
+        SSEEnabled: true
+
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+
+  # ==========================
+  # CloudWatch
+  # ==========================
+
+  ApiLogGroup:
+    Type: AWS::Logs::LogGroup
+
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${ProjectName}-api"
+
+      RetentionInDays: 7
+
+  # ==========================
+  # Lambda
+  # ==========================
+
+  ApiFunction:
+    Type: AWS::Lambda::Function
+
+    DependsOn:
+      - ApiLogGroup
+
+    Properties:
+      FunctionName: !Sub "${ProjectName}-api"
+
+      Description: MissionHub serverless REST API
+
+      Runtime: python3.12
+
+      Architectures:
+        - x86_64
+
+      Handler: app.handler.handler
+
+      Role: !Ref LambdaExecutionRoleArn
+
+      MemorySize: !Ref LambdaMemorySize
+
+      Timeout: !Ref LambdaTimeout
+
+      Code:
+        S3Bucket: !Ref ArtifactBucket
+        S3Key: !Ref ArtifactKey
+
+      Environment:
+        Variables:
+          APP_NAME: MissionHub
+          APP_VERSION: !Ref AppVersion
+          APP_ENV: production
+          APP_DEBUG: "false"
+
+          DYNAMODB_MISSIONS_TABLE: !Ref MissionsTable
+
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+
+  # ==========================
+  # HTTP Ingress
+  # ==========================
+
+  ApiFunctionUrl:
+    Type: AWS::Lambda::Url
+
+    Properties:
+      TargetFunctionArn: !GetAtt ApiFunction.Arn
+
+      AuthType: AWS_IAM
+
+      InvokeMode: BUFFERED
+
+Outputs:
+
+  ApiFunctionName:
+    Description: MissionHub Lambda function name
+    Value: !Ref ApiFunction
+
+  ApiFunctionArn:
+    Description: MissionHub Lambda function ARN
+    Value: !GetAtt ApiFunction.Arn
+
+  ApiUrl:
+    Description: MissionHub HTTPS endpoint
+    Value: !GetAtt ApiFunctionUrl.FunctionUrl
+
+  MissionsTableName:
+    Description: MissionHub DynamoDB table name
+    Value: !Ref MissionsTable
+
+  MissionsTableArn:
+    Description: MissionHub DynamoDB table ARN
+    Value: !GetAtt MissionsTable.Arn
+
+  LogGroupName:
+    Description: MissionHub CloudWatch log group
+    Value: !Ref ApiLogGroup
