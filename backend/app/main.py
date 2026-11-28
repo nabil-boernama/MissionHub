@@ -23,7 +23,7 @@ def root():
     return {
         "service": settings.app_name,
         "version": settings.app_version,
-        "message": f"Welcome to {settings.app_name} API",
+        "message": f"Welcome to {settings.app_name} API - Robot Mission Orchestration",
     }
 
 
