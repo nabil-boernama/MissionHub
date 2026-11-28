@@ -256,91 +256,22 @@ Week 12 validation recorded nine passing automated tests and a successful Ruff c
 
 ---
 
-## AWS Deployment Plan
+## AWS Deployment
 
-Target environment: AWS Academy Sandbox, `us-east-1`. The Sandbox removes cloud resources and data at session termination. Local source code, lockfiles, build scripts, and documentation are retained for reproducible deployment.
+MissionHub uses a hybrid deployment strategy compatible with AWS Academy Sandbox.
 
-### 1. Authenticate
+Supporting infrastructure is provisioned using CloudFormation, while initial Lambda provisioning is performed through the AWS Management Console.
 
-Start a new authorized Sandbox session and configure its current credentials in a named AWS CLI profile. Never commit credentials.
-
-```bash
-aws configure --profile academy-sandbox
-aws sts get-caller-identity --profile academy-sandbox
-```
-
-### 2. Provision DynamoDB
+After the initial setup, application deployment can be performed automatically:
 
 ```bash
-aws dynamodb create-table \
-  --table-name missionhub-missions \
-  --attribute-definitions AttributeName=mission_id,AttributeType=S \
-  --key-schema AttributeName=mission_id,KeyType=HASH \
-  --billing-mode PAY_PER_REQUEST \
-  --profile academy-sandbox --region us-east-1 --no-cli-pager
-
-aws dynamodb wait table-exists \
-  --table-name missionhub-missions \
-  --profile academy-sandbox --region us-east-1
+./scripts/deploy-sandbox.sh
 ```
 
-Skip table creation if it already exists.
+The deployment pipeline includes code quality checks, automated testing, Lambda packaging, S3 artifact storage, deployment integrity verification, and cloud smoke testing.
 
-### 3. Build the Lambda package
-
-From the repository root:
-
-```bash
-./scripts/build-lambda.sh
-python3 -m zipfile -t dist/missionhub-lambda.zip
-```
-
-The script exports locked production dependencies, installs Python 3.12 x86_64 Linux-compatible wheels, and packages the application at the ZIP root. Development dependencies and the local `.env` are excluded.
-
-### 4. Configure and deploy Lambda
-
-Create the function through AWS Console and upload `dist/missionhub-lambda.zip`.
-
-| Setting | Value |
-|---|---|
-| Function name | `missionhub-api` |
-| Runtime | Python 3.12 |
-| Architecture | x86_64 |
-| Handler | `app.handler.handler` |
-| Execution role | Existing `LabRole` |
-| Memory | 256 MB |
-| Timeout | 30 seconds |
-| Region | `us-east-1` |
-
-Set these Lambda environment variables:
-
-```dotenv
-APP_NAME=MissionHub
-APP_VERSION=0.1.0
-APP_ENV=production
-APP_DEBUG=false
-DYNAMODB_MISSIONS_TABLE=missionhub-missions
-```
-
-Do not set `DYNAMODB_ENDPOINT_URL` in Lambda. The AWS SDK must use the cloud endpoint and runtime-provided credentials. AWS region and credentials are provided by the Lambda runtime.
-
-Create a Function URL with `AWS_IAM` authentication, `BUFFERED` invocation mode, and CORS disabled.
-
-### 5. Validate deployment
-
-From the repository root:
-
-```bash
-uv run --project backend python scripts/smoke-test-cloud.py
-```
-
-The script discovers the Function URL and signs requests using the `academy-sandbox` profile. Expected result: six passing HTTP checks, including `/ready` and an expected 404 for an unknown route. View logs and metrics in Lambda → Monitor or CloudWatch.
-
-The Week 12 deployment achieved six passing cloud smoke tests, zero Lambda execution errors and zero throttles in the captured monitoring interval. The observed readiness response confirmed connectivity to the cloud DynamoDB table. Mission CRUD is not covered by these tests because it is not yet implemented.
-
-### 6. Future deployment automation
-
-`infrastructure/validation.yaml` was successfully used to provision a temporary DynamoDB table through CloudFormation. The validation stack was subsequently deleted. A full infrastructure template, S3 artifact staging, and automated provisioning/redeployment remain planned. The current deployment plan uses the tested manual configuration and reusable build and smoke-test scripts.
+For detailed setup instructions, see the
+[AWS Sandbox Deployment Guide](docs/deployment/aws-sandbox.md).
 
 ---
 
@@ -351,7 +282,7 @@ The Week 12 deployment achieved six passing cloud smoke tests, zero Lambda execu
 - [x] Lambda packaging and initial cloud deployment
 - [x] Cloud connectivity testing and monitoring
 - [x] CloudFormation feasibility test
-- [ ] Full infrastructure deployment automation
+- [x] Infrastructure deployment automation (hybrid)
 - [ ] Mission CRUD and domain logic
 - [ ] Robot registration and mission orchestration
 - [ ] Virtual robot simulation and telemetry
