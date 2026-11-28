@@ -1,0 +1,63 @@
+AWSTemplateFormatVersion: "2010-09-09"
+
+Description: MissionHub infrastructure for AWS Academy Sandbox
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: missionhub
+
+Resources:
+
+  # ==========================
+  # DynamoDB
+  # ==========================
+
+  MissionsTable:
+    Type: AWS::DynamoDB::Table
+
+    Properties:
+      TableName: !Sub "${ProjectName}-missions"
+
+      BillingMode: PAY_PER_REQUEST
+
+      AttributeDefinitions:
+        - AttributeName: mission_id
+          AttributeType: S
+
+      KeySchema:
+        - AttributeName: mission_id
+          KeyType: HASH
+
+      SSESpecification:
+        SSEEnabled: true
+
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+
+  # ==========================
+  # CloudWatch
+  # ==========================
+
+  ApiLogGroup:
+    Type: AWS::Logs::LogGroup
+
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${ProjectName}-api"
+
+      RetentionInDays: 7
+
+Outputs:
+
+  MissionsTableName:
+    Description: MissionHub DynamoDB table name
+    Value: !Ref MissionsTable
+
+  MissionsTableArn:
+    Description: MissionHub DynamoDB table ARN
+    Value: !GetAtt MissionsTable.Arn
+
+  LogGroupName:
+    Description: MissionHub CloudWatch log group
+    Value: !Ref ApiLogGroup
