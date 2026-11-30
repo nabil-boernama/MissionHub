@@ -1,13 +1,83 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-
 :root {
-  font-family: 'DM Sans', system-ui, sans-serif;
-  color: #e2e8f0;
-  background: #090e17;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
+
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+
+  --radius: 5px;
+}
+
+/* Light theme */
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --background: #f8f9fb;
+  --surface: #ffffff;
+  --surface-raised: #f1f3f5;
+  --surface-hover: #eef0f3;
+  --border: #e1e4e8;
+
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+
+  --accent: #3568b8;
+  --accent-subtle: #eaf0fa;
+  --on-accent: #ffffff;
+
+  --success: #237a50;
+  --success-subtle: #e8f5ed;
+
+  --warning: #946200;
+  --warning-subtle: #fcf3dc;
+
+  --danger: #c03939;
+  --danger-subtle: #fceaea;
+
+  --info: #2563a6;
+  --info-subtle: #e8f0fc;
+
+  --progress-track: #e5e7eb;
+  --overlay: rgb(0 0 0 / 35%);
+}
+
+/* Dark theme */
+
+:root[data-theme='dark'] {
   color-scheme: dark;
+
+  --background: #111214;
+  --surface: #18191c;
+  --surface-raised: #202125;
+  --surface-hover: #25262a;
+  --border: #2c2d31;
+
+  --text-primary: #e5e5e5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #8b8b95;
+
+  --accent: #8eafe4;
+  --accent-subtle: #202d40;
+  --on-accent: #111214;
+
+  --success: #62b58b;
+  --success-subtle: #1c3027;
+
+  --warning: #d0ad65;
+  --warning-subtle: #352d1e;
+
+  --danger: #d97878;
+  --danger-subtle: #352323;
+
+  --info: #80afe5;
+  --info-subtle: #202d40;
+
+  --progress-track: #2c2d31;
+  --overlay: rgb(0 0 0 / 60%);
 }
 
 * {
@@ -17,6 +87,9 @@
 body {
   margin: 0;
   min-width: 320px;
+  font-size: 13px;
+  background: var(--background);
+  color: var(--text-primary);
 }
 
 button, input, select, textarea {
@@ -32,8 +105,12 @@ button:disabled {
   cursor: not-allowed;
 }
 
-button, input, select, textarea {
-  outline-offset: 3px;
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 h1, h2, h3, p {
@@ -41,10 +118,16 @@ h1, h2, h3, p {
 }
 
 button {
-  transition: background .15s, border-color .15s;
+  transition:
+    background-color 120ms,
+    border-color 120ms;
+}
+
+pre, code {
+  font-family: 'JetBrains Mono', 'Ubuntu Mono', monospace;
 }
 
 ::selection {
-  background: #2dd4bf;
-  color: #090e17;
+  background: var(--accent);
+  color: var(--on-accent);
 }
