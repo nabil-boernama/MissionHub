@@ -1,0 +1,10 @@
+string mission_id
+string mission_type
+string parameters_json
+---
+bool success
+string message
+string result_json
+---
+float32 progress
+string current_stage
