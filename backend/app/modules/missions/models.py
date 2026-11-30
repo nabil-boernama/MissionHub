@@ -49,3 +49,10 @@ class Mission(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
     updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+    assigned_robot_id: str | None = None
+    progress: int = Field(default=0, ge=0, le=100)
+    current_stage: str = ""
+    started_at: datetime | None = None
+    completed_at: datetime | None = None
+    result: dict[str, Any] | None = None

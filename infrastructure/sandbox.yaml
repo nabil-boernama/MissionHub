@@ -48,6 +48,24 @@ Resources:
 
       RetentionInDays: 7
 
+
+  RobotsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${ProjectName}-robots"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: robot_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: robot_id
+          KeyType: HASH
+      SSESpecification:
+        SSEEnabled: true
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+
 Outputs:
 
   MissionsTableName:
@@ -61,3 +79,7 @@ Outputs:
   LogGroupName:
     Description: MissionHub CloudWatch log group
     Value: !Ref ApiLogGroup
+
+  RobotsTableName:
+    Description: MissionHub DynamoDB robots table
+    Value: !Ref RobotsTable

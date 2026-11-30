@@ -67,3 +67,31 @@ class MissionResponse(MissionBase):
     status: MissionStatus
     created_at: datetime
     updated_at: datetime
+
+    assigned_robot_id: str | None = None
+    progress: int = Field(default=0, ge=0, le=100)
+    current_stage: str = ""
+    started_at: datetime | None = None
+    completed_at: datetime | None = None
+    result: dict[str, JsonValue] | None = None
+
+
+class MissionAssign(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    robot_id: str = Field(min_length=1, max_length=64)
+
+
+class MissionExecution(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    robot_id: str = Field(min_length=1, max_length=64)
+
+
+class MissionProgress(MissionExecution):
+    progress: int = Field(ge=0, le=100)
+    current_stage: str = Field(default="", max_length=200)
+
+
+class MissionResult(MissionExecution):
+    result: dict[str, JsonValue] = Field(default_factory=dict)

@@ -40,3 +40,9 @@ def get_missions_table():
     dynamodb = get_dynamodb_resource()
 
     return dynamodb.Table(settings.dynamodb_missions_table)
+
+
+def get_robots_table():
+    settings = get_settings()
+    dynamodb = get_dynamodb_resource()
+    return dynamodb.Table(settings.dynamodb_robots_table)

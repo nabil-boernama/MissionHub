@@ -5,7 +5,9 @@ from fastapi import FastAPI, HTTPException
 
 from app.core.config import get_settings
 from app.core.dynamodb import get_missions_table
+from app.modules.missions.execution_router import router as execution_router
 from app.modules.missions.router import router as missions_router
+from app.modules.robots.router import router as robots_router
 
 logger = logging.getLogger(__name__)
 
@@ -68,3 +70,6 @@ def readiness_check():
 
 
 app.include_router(missions_router)
+
+app.include_router(robots_router)
+app.include_router(execution_router)

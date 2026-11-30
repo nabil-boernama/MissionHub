@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     # DynamoDB Configuration
     dynamodb_endpoint_url: str | None = None
     dynamodb_missions_table: str = "missionhub-missions"
+    dynamodb_robots_table: str = "missionhub-robots"
 
     model_config = SettingsConfigDict(
         env_file=ROOT_DIR / ".env",
