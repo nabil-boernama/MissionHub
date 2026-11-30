@@ -12,6 +12,7 @@ from app.modules.missions.exceptions import (
     MissionNotFoundError,
 )
 from app.modules.missions.orchestration import MissionOrchestrator
+from app.modules.missions.reports import MissionReportService
 from app.modules.missions.repository import MissionRepository
 from app.modules.missions.schemas import (
     MissionAssign,
@@ -117,7 +118,7 @@ def update_progress(mission_id: UUID, data: MissionProgress):
     response_model=MissionResponse,
 )
 def complete_mission(mission_id: UUID, data: MissionResult):
-    return transition(
+    mission = transition(
         mission_id,
         expected_status="running",
         robot_id=data.robot_id,
@@ -130,13 +131,16 @@ def complete_mission(mission_id: UUID, data: MissionResult):
         },
     )
 
+    MissionReportService().save_safely(mission)
+    return mission
+
 
 @router.post(
     "/{mission_id}/fail",
     response_model=MissionResponse,
 )
 def fail_mission(mission_id: UUID, data: MissionResult):
-    return transition(
+    mission = transition(
         mission_id,
         expected_status="running",
         robot_id=data.robot_id,
@@ -147,3 +151,6 @@ def fail_mission(mission_id: UUID, data: MissionResult):
             "result": data.result,
         },
     )
+
+    MissionReportService().save_safely(mission)
+    return mission

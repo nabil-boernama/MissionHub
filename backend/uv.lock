@@ -626,7 +626,7 @@ dependencies = [
 dev = [
     { name = "boto3-stubs" },
     { name = "httpx" },
-    { name = "moto", extra = ["dynamodb"] },
+    { name = "moto", extra = ["dynamodb", "s3"] },
     { name = "pytest" },
     { name = "ruff" },
 ]
@@ -644,7 +644,7 @@ requires-dist = [
 dev = [
     { name = "boto3-stubs", specifier = ">=1.44.12" },
     { name = "httpx", specifier = ">=0.28.1" },
-    { name = "moto", extras = ["dynamodb"], specifier = ">=5.2.6" },
+    { name = "moto", extras = ["dynamodb", "s3"], specifier = ">=5.2.6" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "ruff", specifier = ">=0.17.6" },
 ]
@@ -671,6 +671,10 @@ wheels = [
 dynamodb = [
     { name = "docker" },
     { name = "py-partiql-parser" },
+]
+s3 = [
+    { name = "py-partiql-parser" },
+    { name = "pyyaml" },
 ]
 
 [[package]]

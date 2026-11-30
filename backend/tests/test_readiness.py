@@ -23,6 +23,12 @@ def mock_dynamodb(monkeypatch):
         "missionhub-test-missions",
     )
 
+    monkeypatch.setattr(
+        settings,
+        "dynamodb_robots_table",
+        "missionhub-test-robots",
+    )
+
     monkeypatch.setenv(
         "AWS_EC2_METADATA_DISABLED",
         "true",
@@ -47,6 +53,23 @@ def test_readiness_when_database_is_available(mock_dynamodb):
         AttributeDefinitions=[
             {
                 "AttributeName": "mission_id",
+                "AttributeType": "S",
+            }
+        ],
+        BillingMode="PAY_PER_REQUEST",
+    )
+
+    mock_dynamodb.create_table(
+        TableName="missionhub-test-robots",
+        KeySchema=[
+            {
+                "AttributeName": "robot_id",
+                "KeyType": "HASH",
+            }
+        ],
+        AttributeDefinitions=[
+            {
+                "AttributeName": "robot_id",
                 "AttributeType": "S",
             }
         ],

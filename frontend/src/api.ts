@@ -64,4 +64,15 @@ export const api = {
       'POST',
       { robot_id: robotId },
     ),
-}
+
+  downloadReport: (id: string) =>
+    request<Record<string, unknown>>(
+      `/missions/${id}/report`,
+    ),
+
+  generateReport: (id: string) =>
+    request<Record<string, unknown>>(
+      `/missions/${id}/report`,
+      'POST',
+    ),
+  }

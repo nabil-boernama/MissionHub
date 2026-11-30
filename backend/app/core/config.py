@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     dynamodb_missions_table: str = "missionhub-missions"
     dynamodb_robots_table: str = "missionhub-robots"
 
+    # S3 Configuration
+    s3_results_bucket: str | None = None
+
     model_config = SettingsConfigDict(
         env_file=ROOT_DIR / ".env",
         env_file_encoding="utf-8",

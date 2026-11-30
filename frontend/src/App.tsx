@@ -240,6 +240,43 @@ function App() {
     { label: 'Robots' as Page, icon: Bot },
   ]
 
+  async function downloadReport(mission: Mission) {
+    try {
+      setError('')
+
+      let report
+
+      try {
+        report = await api.downloadReport(mission.mission_id)
+      } catch {
+        report = await api.generateReport(mission.mission_id)
+      }
+
+      const blob = new Blob(
+        [JSON.stringify(report, null, 2)],
+        { type: 'application/json' },
+      )
+
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+
+      link.href = url
+      link.download = `mission-${mission.mission_id}.json`
+
+      link.click()
+
+      URL.revokeObjectURL(url)
+
+      setNotice('Mission report downloaded')
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Report download failed',
+      )
+    }
+  }
+
   return (
     <div className="shell">
       <aside className="sidebar">
@@ -604,6 +641,14 @@ function App() {
 
             <h3>Execution Result</h3>
             <pre>{JSON.stringify(detail.result ?? {}, null, 2)}</pre>
+            {['completed', 'failed'].includes(detail.status) && (
+              <button
+                className="primary"
+                onClick={() => void downloadReport(detail)}
+              >
+                Download Mission Report
+              </button>
+            )}
           </div>
         </div>
       )}

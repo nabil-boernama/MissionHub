@@ -4,8 +4,9 @@ from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import FastAPI, HTTPException
 
 from app.core.config import get_settings
-from app.core.dynamodb import get_missions_table
+from app.core.dynamodb import get_missions_table, get_robots_table
 from app.modules.missions.execution_router import router as execution_router
+from app.modules.missions.report_router import router as reports_router
 from app.modules.missions.router import router as missions_router
 from app.modules.robots.router import router as robots_router
 
@@ -41,19 +42,25 @@ def health_check():
 @app.get("/ready", tags=["Health"])
 def readiness_check():
     try:
-        table = get_missions_table()
-        table.load()
+        tables = [
+            get_missions_table(),
+            get_robots_table(),
+        ]
 
-        if table.table_status != "ACTIVE":
-            logger.warning(
-                "DynamoDB table is not active: %s",
-                table.table_status,
-            )
+        for table in tables:
+            table.load()
 
-            raise HTTPException(
-                status_code=503,
-                detail="Application is not ready",
-            )
+            if table.table_status != "ACTIVE":
+                logger.warning(
+                    "DynamoDB table %s is not active: %s",
+                    table.name,
+                    table.table_status,
+                )
+
+                raise HTTPException(
+                    status_code=503,
+                    detail="Application is not ready",
+                )
 
     except (BotoCoreError, ClientError) as exc:
         logger.exception("DynamoDB readiness check failed")
@@ -73,3 +80,5 @@ app.include_router(missions_router)
 
 app.include_router(robots_router)
 app.include_router(execution_router)
+
+app.include_router(reports_router)
