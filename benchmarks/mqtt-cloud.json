@@ -1,0 +1,428 @@
+{
+  "timestamp_utc": "2026-12-04T04:27:55.236655+00:00",
+  "mode": "cloud",
+  "transport": "MQTT over TLS",
+  "qos": 1,
+  "host": "ke68911d.ala.asia-southeast1.emqxsl.com",
+  "topic": "missionhub/benchmark/770807ed40a5",
+  "requested_samples": 100,
+  "interval_seconds": 0.1,
+  "timeout_seconds": 10,
+  "connection_latency_ms": {
+    "gateway": 129.11,
+    "robot": 119.36
+  },
+  "delivery_latency_ms": {
+    "samples": 100,
+    "min": 25.84,
+    "mean": 35.96,
+    "median": 27.61,
+    "p95": 50.16,
+    "p99": 184.77,
+    "max": 507.08
+  },
+  "delivery_success_percent": 100.0,
+  "timed_out_or_failed_sequences": [],
+  "observations": [
+    {
+      "seq": 0,
+      "latency_ms": 30.221
+    },
+    {
+      "seq": 1,
+      "latency_ms": 29.24
+    },
+    {
+      "seq": 2,
+      "latency_ms": 28.0
+    },
+    {
+      "seq": 3,
+      "latency_ms": 27.635
+    },
+    {
+      "seq": 4,
+      "latency_ms": 27.293
+    },
+    {
+      "seq": 5,
+      "latency_ms": 28.998
+    },
+    {
+      "seq": 6,
+      "latency_ms": 26.746
+    },
+    {
+      "seq": 7,
+      "latency_ms": 25.909
+    },
+    {
+      "seq": 8,
+      "latency_ms": 28.536
+    },
+    {
+      "seq": 9,
+      "latency_ms": 29.128
+    },
+    {
+      "seq": 10,
+      "latency_ms": 26.334
+    },
+    {
+      "seq": 11,
+      "latency_ms": 26.122
+    },
+    {
+      "seq": 12,
+      "latency_ms": 28.359
+    },
+    {
+      "seq": 13,
+      "latency_ms": 26.987
+    },
+    {
+      "seq": 14,
+      "latency_ms": 26.638
+    },
+    {
+      "seq": 15,
+      "latency_ms": 26.292
+    },
+    {
+      "seq": 16,
+      "latency_ms": 26.854
+    },
+    {
+      "seq": 17,
+      "latency_ms": 26.554
+    },
+    {
+      "seq": 18,
+      "latency_ms": 29.393
+    },
+    {
+      "seq": 19,
+      "latency_ms": 39.075
+    },
+    {
+      "seq": 20,
+      "latency_ms": 37.122
+    },
+    {
+      "seq": 21,
+      "latency_ms": 29.17
+    },
+    {
+      "seq": 22,
+      "latency_ms": 26.837
+    },
+    {
+      "seq": 23,
+      "latency_ms": 27.883
+    },
+    {
+      "seq": 24,
+      "latency_ms": 29.581
+    },
+    {
+      "seq": 25,
+      "latency_ms": 54.729
+    },
+    {
+      "seq": 26,
+      "latency_ms": 29.786
+    },
+    {
+      "seq": 27,
+      "latency_ms": 28.253
+    },
+    {
+      "seq": 28,
+      "latency_ms": 33.354
+    },
+    {
+      "seq": 29,
+      "latency_ms": 50.162
+    },
+    {
+      "seq": 30,
+      "latency_ms": 78.842
+    },
+    {
+      "seq": 31,
+      "latency_ms": 37.335
+    },
+    {
+      "seq": 32,
+      "latency_ms": 43.69
+    },
+    {
+      "seq": 33,
+      "latency_ms": 27.801
+    },
+    {
+      "seq": 34,
+      "latency_ms": 28.698
+    },
+    {
+      "seq": 35,
+      "latency_ms": 25.841
+    },
+    {
+      "seq": 36,
+      "latency_ms": 507.078
+    },
+    {
+      "seq": 37,
+      "latency_ms": 27.069
+    },
+    {
+      "seq": 38,
+      "latency_ms": 26.483
+    },
+    {
+      "seq": 39,
+      "latency_ms": 28.131
+    },
+    {
+      "seq": 40,
+      "latency_ms": 26.24
+    },
+    {
+      "seq": 41,
+      "latency_ms": 26.343
+    },
+    {
+      "seq": 42,
+      "latency_ms": 29.431
+    },
+    {
+      "seq": 43,
+      "latency_ms": 33.447
+    },
+    {
+      "seq": 44,
+      "latency_ms": 27.548
+    },
+    {
+      "seq": 45,
+      "latency_ms": 27.728
+    },
+    {
+      "seq": 46,
+      "latency_ms": 26.733
+    },
+    {
+      "seq": 47,
+      "latency_ms": 26.693
+    },
+    {
+      "seq": 48,
+      "latency_ms": 26.584
+    },
+    {
+      "seq": 49,
+      "latency_ms": 29.634
+    },
+    {
+      "seq": 50,
+      "latency_ms": 26.26
+    },
+    {
+      "seq": 51,
+      "latency_ms": 27.3
+    },
+    {
+      "seq": 52,
+      "latency_ms": 27.226
+    },
+    {
+      "seq": 53,
+      "latency_ms": 27.05
+    },
+    {
+      "seq": 54,
+      "latency_ms": 26.038
+    },
+    {
+      "seq": 55,
+      "latency_ms": 26.547
+    },
+    {
+      "seq": 56,
+      "latency_ms": 27.957
+    },
+    {
+      "seq": 57,
+      "latency_ms": 28.406
+    },
+    {
+      "seq": 58,
+      "latency_ms": 26.446
+    },
+    {
+      "seq": 59,
+      "latency_ms": 30.175
+    },
+    {
+      "seq": 60,
+      "latency_ms": 27.228
+    },
+    {
+      "seq": 61,
+      "latency_ms": 26.282
+    },
+    {
+      "seq": 62,
+      "latency_ms": 29.786
+    },
+    {
+      "seq": 63,
+      "latency_ms": 27.616
+    },
+    {
+      "seq": 64,
+      "latency_ms": 28.474
+    },
+    {
+      "seq": 65,
+      "latency_ms": 26.141
+    },
+    {
+      "seq": 66,
+      "latency_ms": 26.954
+    },
+    {
+      "seq": 67,
+      "latency_ms": 28.427
+    },
+    {
+      "seq": 68,
+      "latency_ms": 26.852
+    },
+    {
+      "seq": 69,
+      "latency_ms": 26.751
+    },
+    {
+      "seq": 70,
+      "latency_ms": 25.932
+    },
+    {
+      "seq": 71,
+      "latency_ms": 68.627
+    },
+    {
+      "seq": 72,
+      "latency_ms": 26.755
+    },
+    {
+      "seq": 73,
+      "latency_ms": 28.042
+    },
+    {
+      "seq": 74,
+      "latency_ms": 27.922
+    },
+    {
+      "seq": 75,
+      "latency_ms": 29.719
+    },
+    {
+      "seq": 76,
+      "latency_ms": 26.644
+    },
+    {
+      "seq": 77,
+      "latency_ms": 26.895
+    },
+    {
+      "seq": 78,
+      "latency_ms": 26.636
+    },
+    {
+      "seq": 79,
+      "latency_ms": 27.601
+    },
+    {
+      "seq": 80,
+      "latency_ms": 27.699
+    },
+    {
+      "seq": 81,
+      "latency_ms": 28.619
+    },
+    {
+      "seq": 82,
+      "latency_ms": 26.653
+    },
+    {
+      "seq": 83,
+      "latency_ms": 26.883
+    },
+    {
+      "seq": 84,
+      "latency_ms": 29.174
+    },
+    {
+      "seq": 85,
+      "latency_ms": 27.046
+    },
+    {
+      "seq": 86,
+      "latency_ms": 26.041
+    },
+    {
+      "seq": 87,
+      "latency_ms": 28.419
+    },
+    {
+      "seq": 88,
+      "latency_ms": 29.925
+    },
+    {
+      "seq": 89,
+      "latency_ms": 27.876
+    },
+    {
+      "seq": 90,
+      "latency_ms": 26.554
+    },
+    {
+      "seq": 91,
+      "latency_ms": 27.196
+    },
+    {
+      "seq": 92,
+      "latency_ms": 27.039
+    },
+    {
+      "seq": 93,
+      "latency_ms": 26.665
+    },
+    {
+      "seq": 94,
+      "latency_ms": 30.661
+    },
+    {
+      "seq": 95,
+      "latency_ms": 26.157
+    },
+    {
+      "seq": 96,
+      "latency_ms": 30.348
+    },
+    {
+      "seq": 97,
+      "latency_ms": 26.16
+    },
+    {
+      "seq": 98,
+      "latency_ms": 26.761
+    },
+    {
+      "seq": 99,
+      "latency_ms": 184.773
+    }
+  ]
+}

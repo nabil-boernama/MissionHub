@@ -6,6 +6,7 @@ dependencies = [
     "boto3>=1.44.12",
     "fastapi>=0.165.0",
     "mangum>=0.22.0",
+    "paho-mqtt>=2,<3",
     "pydantic-settings>=2.16.3",
     "uvicorn>=0.54.0",
 ]
