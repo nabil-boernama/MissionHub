@@ -277,6 +277,39 @@ export MISSIONHUB_MODE="$MODE"
 export MISSIONHUB_AWS_PROFILE="$AWS_PROFILE_NAME"
 export AWS_REGION="$REGION"
 
+# MQTT broker configuration
+
+if [[ "$MODE" == "local" ]]; then
+    export MQTT_HOST=127.0.0.1
+    export MQTT_PORT=1883
+    export MQTT_TLS=false
+    export MQTT_TOPIC_PREFIX=missionhub
+
+    unset MQTT_ROBOT_USERNAME
+    unset MQTT_ROBOT_PASSWORD
+    unset MQTT_GATEWAY_USERNAME
+    unset MQTT_GATEWAY_PASSWORD
+    unset MQTT_CA_FILE
+
+else
+    MQTT_ENV_FILE="$HOME/.config/missionhub/mqtt.env"
+
+    [[ -r "$MQTT_ENV_FILE" ]] \
+        || fail "Missing MQTT configuration: $MQTT_ENV_FILE"
+
+    set -a
+
+    # MQTT credentials are stored outside the repository.
+    # shellcheck disable=SC1090
+    source "$MQTT_ENV_FILE"
+
+    set +a
+
+    log "MQTT cloud configuration loaded"
+fi
+
+log "MQTT broker: $MQTT_HOST:$MQTT_PORT"
+
 export MISSIONHUB_ROBOT_ID="${MISSIONHUB_ROBOT_ID:-robot-001}"
 export MISSIONHUB_ROBOT_NAME="${MISSIONHUB_ROBOT_NAME:-Vayuastra-01}"
 
@@ -304,10 +337,12 @@ start_service ros2 \
         source /opt/ros/jazzy/setup.bash
         source ros2_ws/install/setup.bash
 
-        if [[ "$MISSIONHUB_MODE" == "cloud" ]]; then
-            export PYTHONPATH="$PWD/ros2_ws/.deps:${PYTHONPATH:-}"
+        export PYTHONPATH="$PWD/ros2_ws/.deps:${PYTHONPATH:-}"
 
-            python3 -c "import rclpy; import boto3"
+        python3 -c "import rclpy; import paho.mqtt.client"
+
+        if [[ "$MISSIONHUB_MODE" == "cloud" ]]; then
+            python3 -c "import boto3"
         fi
 
         exec ros2 launch missionhub_agent simulation.launch.py
