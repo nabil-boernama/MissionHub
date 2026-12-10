@@ -1,10 +1,72 @@
-# MissionHub
+<div align="center">
 
-**Cloud-Based Autonomous Robot Mission Orchestration Platform**
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="frontend/public/brand/logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="frontend/public/brand/logo-light.svg">
+    <img alt="MissionHub" src="frontend/public/brand/logo-light.svg" width="320">
+  </picture>
 
-AWS Cloud Computing — Individual Project | Track C (Serverless) | Week 14
+  <h3>Cloud-Based Autonomous Robot Mission Orchestration Platform</h3>
 
-MissionHub separates high-level mission coordination from robot execution. Operators create, assign and monitor missions through a React dashboard; a ROS 2 agent executes simulated missions using an action server. AWS stores mission state and execution reports independently of the local processes.
+  <p>
+    Manage, coordinate, and monitor autonomous robotic missions
+    through a serverless cloud architecture.
+  </p>
+
+  <p>
+    <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
+    <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI">
+    <img src="https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React">
+    <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
+    <img src="https://img.shields.io/badge/ROS_2-Jazzy-22314E?style=flat-square&logo=ros&logoColor=white" alt="ROS 2">
+    <img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker">
+  </p>
+
+  <p>
+    <img src="https://img.shields.io/badge/AWS_Lambda-FF9900?style=flat-square&logo=awslambda&logoColor=white" alt="AWS Lambda">
+    <img src="https://img.shields.io/badge/DynamoDB-4053D6?style=flat-square&logo=amazondynamodb&logoColor=white" alt="DynamoDB">
+    <img src="https://img.shields.io/badge/Amazon_S3-569A31?style=flat-square&logo=amazons3&logoColor=white" alt="Amazon S3">
+    <img src="https://img.shields.io/badge/CloudWatch-FF4F8B?style=flat-square&logo=amazoncloudwatch&logoColor=white" alt="CloudWatch">
+  </p>
+
+  <p>
+    <img src="https://img.shields.io/badge/Tests-48_passed-22C55E?style=flat-square" alt="48 tests passed">
+    <img src="https://img.shields.io/badge/Architecture-Serverless-6366F1?style=flat-square" alt="Serverless">
+    <img src="https://img.shields.io/badge/Version-0.1.0-64748B?style=flat-square" alt="Version">
+  </p>
+
+  <p>
+    <a href="#features">Features</a> ·
+    <a href="#architecture">Architecture</a> ·
+    <a href="docs/deployment/aws-sandbox.md">Deployment</a> ·
+    <a href="docs/testing/README.md">Testing</a>
+  </p>
+
+</div>
+
+---
+
+## Overview
+
+MissionHub separates high-level mission coordination from robot
+execution. Operators create, assign, and monitor missions through
+a React dashboard, while a ROS 2 agent executes simulated missions
+using an action server.
+
+The serverless AWS backend manages mission state, robot availability,
+and execution reports independently of the local processes.
+
+> Developed as an individual Cloud Computing project at
+> Universitas Gadjah Mada — Track C (Serverless Architecture).
+
+## Dashboard
+
+<div align="center">
+  <img src="docs/testing/evidence/functional/FT-01-dashboard-overview.png"
+       alt="MissionHub Operations Dashboard"
+       width="100%">
+  <sub>MissionHub Operations Dashboard running in AWS Cloud Mode.</sub>
+</div>
 
 ## Features
 
