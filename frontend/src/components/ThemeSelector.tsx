@@ -12,16 +12,9 @@ const options = [
   { value: 'system', label: 'System theme', icon: Monitor },
 ] as const
 
-export function ThemeSelector({
-  theme,
-  onChange,
-}: ThemeSelectorProps) {
+export function ThemeSelector({ theme, onChange }: ThemeSelectorProps) {
   return (
-    <div
-      className="theme-selector"
-      role="group"
-      aria-label="Appearance"
-    >
+    <div className="theme-selector" role="group" aria-label="Appearance">
       {options.map(({ value, label, icon: Icon }) => (
         <button
           key={value}

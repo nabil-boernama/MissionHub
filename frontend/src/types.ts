@@ -1,17 +1,7 @@
-export type MissionType =
-  | 'inspection'
-  | 'survey'
-  | 'delivery'
-  | 'patrol'
-  | 'custom'
+export type MissionType = 'inspection' | 'survey' | 'delivery' | 'patrol' | 'custom'
 
 export type MissionStatus =
-  | 'pending'
-  | 'assigned'
-  | 'running'
-  | 'completed'
-  | 'failed'
-  | 'cancelled'
+  'pending' | 'assigned' | 'running' | 'completed' | 'failed' | 'cancelled'
 
 export interface Mission {
   mission_id: string

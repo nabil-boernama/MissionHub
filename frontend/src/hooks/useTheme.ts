@@ -7,11 +7,7 @@ const STORAGE_KEY = 'missionhub-theme'
 function getInitialTheme(): Theme {
   const saved = localStorage.getItem(STORAGE_KEY)
 
-  if (
-    saved === 'light' ||
-    saved === 'dark' ||
-    saved === 'system'
-  ) {
+  if (saved === 'light' || saved === 'dark' || saved === 'system') {
     return saved
   }
 
@@ -22,17 +18,10 @@ export function useTheme() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
 
   useEffect(() => {
-    const media = window.matchMedia(
-      '(prefers-color-scheme: dark)',
-    )
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
 
     function applyTheme() {
-      const resolvedTheme =
-        theme === 'system'
-          ? media.matches
-            ? 'dark'
-            : 'light'
-          : theme
+      const resolvedTheme = theme === 'system' ? (media.matches ? 'dark' : 'light') : theme
 
       document.documentElement.dataset.theme = resolvedTheme
     }
