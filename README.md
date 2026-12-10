@@ -2,290 +2,110 @@
 
 **Cloud-Based Autonomous Robot Mission Orchestration Platform**
 
-AWS Cloud Computing — Individual Project | Track C (Serverless)
+AWS Cloud Computing — Individual Project | Track C (Serverless) | Week 14
 
----
+MissionHub separates high-level mission coordination from robot execution. Operators create, assign and monitor missions through a React dashboard; a ROS 2 agent executes simulated missions using an action server. AWS stores mission state and execution reports independently of the local processes.
 
-## Overview
+## Features
 
-MissionHub is designed to provide a centralized platform for creating, assigning, and monitoring missions across autonomous robotic systems. It aims to separate high-level mission coordination from robot-specific execution and low-level control.
+- Mission CRUD, priority and mission parameters; assignment to compatible online robots.
+- Mission lifecycle: pending → assigned → running → completed or failed. Pending missions can be edited or deleted.
+- Robot registration, heartbeat-based availability, simulated battery and mission progress.
+- Dashboard with search, status filters, light/dark/system themes and JSON report download.
+- Local and AWS cloud modes; automated startup, deployment and testing.
 
-Example use cases include warehouse inspection, environmental monitoring, and autonomous exploration. Operators will be able to define missions and monitor their execution through a dashboard, while robot agents will communicate with the backend to receive assignments and report status.
+## Architecture (as built)
 
----
+![MissionHub architecture](docs/architecture/missionhub-architecture.svg)
 
-## Project Status
+[Editable Graphviz source](docs/architecture/missionhub-architecture.dot)
 
-The Week 12 milestone focuses on architecture design and initial AWS infrastructure. The backend foundation has been deployed and tested in AWS Academy Sandbox. Mission CRUD, robot management, orchestration, the frontend, and robot simulation remain planned features.
+The dashboard and ROS 2 simulation run on the operator's computer. Vite forwards dashboard API calls to a loopback FastAPI proxy. Both the proxy and robot agent use the Python REST client to sign cloud requests using SigV4. Lambda Function URL authenticates requests with AWS_IAM; Mangum adapts requests to FastAPI running in Lambda. DynamoDB persists mission and robot records; S3 stores execution reports; CloudWatch records Lambda invocations. The dashboard polls every three seconds (subject to request completion). Low-level execution remains local. MQTT was independently validated but is not part of the deployed mission execution path.
 
-| Component | Status |
+| Service | Responsibility |
 |---|---|
-| FastAPI starter application | Implemented |
-| AWS Lambda and Mangum integration | Implemented |
-| DynamoDB Local and Amazon DynamoDB connectivity | Implemented |
-| Lambda Function URL with IAM authentication | Implemented |
-| CloudWatch monitoring | Verified |
-| Deployment ZIP build script | Implemented |
-| CloudFormation DynamoDB provisioning | Feasibility validated |
-| Mission CRUD API | Planned |
-| Robot management and mission orchestration | Planned |
-| Operator dashboard and virtual robot agents | Planned |
-| S3 artifacts and SNS notifications | Planned |
-| Full infrastructure and deployment automation | Planned |
+| AWS Lambda | Python 3.12 application compute |
+| Lambda Function URL | IAM-authenticated HTTPS endpoint |
+| DynamoDB | On-demand mission and robot tables |
+| Amazon S3 | Deployment ZIP and mission JSON reports |
+| CloudWatch | Invocation logs and runtime metrics |
+| IAM | SigV4 authentication and LabRole execution permissions |
+| CloudFormation | Supporting infrastructure provisioning |
 
----
+**Trade-offs:** Lambda avoids operating an always-on server; DynamoDB supports durable key-based state and conditional updates; S3 separates artifacts from state records. Function URL replaces API Gateway due to Learner Lab restrictions. The hybrid deployment works around CLI `iam:PassRole` and console `dynamodb:CreateTable` restrictions using permitted interfaces. Polling is simpler than event delivery but introduces latency. The existing LabRole is not a production least-privilege role. No customer-managed VPC is used.
 
-## Architecture
+## Getting started
 
-![MissionHub serverless architecture](docs/architecture/missionhub-architecture.svg)
+Prerequisites: Ubuntu 24.04, ROS 2 Jazzy (including colcon and rosdep), Python 3.12, uv, Node.js/npm, Docker Compose, AWS CLI v2, Bash, Git, curl, zip and OpenSSL. Install ROS dependencies using rosdep if missing.
 
-[Editable architecture diagram](docs/architecture/missionhub-architecture.drawio)
+```bash
+cd backend && uv sync --locked && cd ..
+npm --prefix frontend ci
+uv pip install --python /usr/bin/python3 --target ros2_ws/.deps boto3 'paho-mqtt>=2,<3'
+source /opt/ros/jazzy/setup.bash
+(cd ros2_ws && colcon build --symlink-install)
+./scripts/start-local.sh
+```
 
-MissionHub uses a modular serverless backend. An authenticated HTTPS request reaches Lambda Function URL, which invokes AWS Lambda. Mangum adapts the Lambda HTTP event to an ASGI request for FastAPI. FastAPI accesses DynamoDB through Boto3, and Lambda publishes execution logs and runtime metrics to CloudWatch.
+Open http://127.0.0.1:5173. Create an inspection mission, assign it to Vayuastra-01 and observe completion. Local startup provisions DynamoDB tables and starts the local containers (including experimental Mosquitto). Use another terminal for `./scripts/status.sh` and `./scripts/stop.sh`. Local DynamoDB remains available after stopping application processes.
 
-The selected Track C architecture uses Lambda Function URL instead of API Gateway because API Gateway access is restricted in the Sandbox. This alternative has been approved by the course lecturer.
+## AWS deployment
 
-### Security and network design
+1. Start Learner Lab and configure temporary credentials in the `academy-sandbox` CLI profile outside the repository. Region: `us-east-1`.
+2. Run `./scripts/bootstrap-sandbox.sh` and follow the guided Lambda console steps (existing LabRole, Python 3.12, x86_64, 256 MB, 30 s, handler `app.handler.handler`). Use AWS_IAM Function URL, BUFFERED invocation, CORS disabled.
+3. Run `./scripts/deploy-sandbox.sh` if not already performed by bootstrap. This checks tests, packages code, uploads to S3, updates Lambda and validates the deployment.
+4. The current experimental startup configuration expects `~/.config/missionhub/mqtt.env` for cloud mode. Configure it locally with your own EMQX endpoint, TLS CA path and separate robot/gateway credentials; never commit it. MQTT is not required by REST mission execution itself. For details see [deployment guide](docs/deployment/aws-sandbox.md).
+5. Run `./scripts/start-cloud.sh` and open the dashboard. Verify Online / Cloud Mode. `status.sh` reports the local backend as NOT STARTED in cloud mode because Lambda is remote; verify API readiness instead.
 
-- HTTPS/TLS protects requests in transit.
-- Lambda Function URL uses `AWS_IAM`; the current Python client signs requests using AWS Signature Version 4 (SigV4).
-- Lambda uses the existing `LabRole` execution role and runtime-provided credentials to access DynamoDB.
-- No customer-managed VPC, subnet, or NAT gateway is configured.
-- AWS credentials and the local `.env` file must not be committed or included in deployment artifacts.
-- Authentication for the planned browser dashboard and robot agents has not yet been finalized. Long-lived AWS credentials must not be embedded in client applications.
+For teardown see [cleanup instructions](docs/deployment/cleanup.md). Sandbox credentials and resources may expire; recreate infrastructure as needed.
 
----
+## API endpoints
 
-## Technology Stack
-
-| Layer | Technology |
-|---|---|
-| Backend | Python 3.12, FastAPI, Pydantic Settings |
-| Lambda adapter | Mangum |
-| Cloud compute | AWS Lambda (x86_64) |
-| HTTP endpoint | Lambda Function URL |
-| Database | Amazon DynamoDB |
-| AWS SDK | Boto3 / Botocore |
-| Local development | Uvicorn, Docker Compose, DynamoDB Local |
-| Testing and linting | Pytest, Moto, Ruff |
-| Dependency management | uv |
-| Observability | Amazon CloudWatch |
-| Infrastructure as Code | AWS CloudFormation (validation only) |
-| Planned frontend | React, TypeScript |
-| Planned storage and notifications | Amazon S3, Amazon SNS |
-
----
-
-## Data Model
-
-The initial entity is `Mission`, stored in the `missionhub-missions` DynamoDB table using on-demand capacity and a string partition key, `mission_id`. No sort key is currently defined. The remaining attributes are part of the proposed application-level schema.
-
-| Attribute | Type | Description |
+| Method | Endpoint | Operation |
 |---|---|---|
-| `mission_id` | String | Unique mission identifier; partition key |
-| `name` | String | Mission name |
-| `description` | String | Mission description |
-| `mission_type` | String | Mission category |
-| `status` | String | Mission lifecycle state |
-| `priority` | Number | Mission scheduling priority |
-| `parameters` | Map | Mission-specific configuration |
-| `created_at` | String | UTC creation timestamp (ISO 8601) |
-| `updated_at` | String | UTC last-update timestamp (ISO 8601) |
+| GET | `/`, `/health`, `/ready` | Service information, health, database readiness |
+| GET | `/docs`, `/openapi.json` | API documentation and schema |
+| GET / POST | `/missions` | List / create missions |
+| GET / PATCH / DELETE | `/missions/{mission_id}` | Read / update / delete mission |
+| GET / POST | `/robots` | List / register robots |
+| GET | `/robots/{robot_id}` | Robot details |
+| POST | `/robots/{robot_id}/heartbeat` | Update heartbeat |
+| GET | `/robots/{robot_id}/mission` | Retrieve active mission |
+| POST | `/missions/{mission_id}/assign` | Assign mission |
+| POST | `/missions/{mission_id}/start` | Start assigned mission |
+| POST | `/missions/{mission_id}/progress` | Report progress |
+| POST | `/missions/{mission_id}/complete` | Complete mission |
+| POST | `/missions/{mission_id}/fail` | Mark failed mission |
+| GET / POST | `/missions/{mission_id}/report` | Retrieve / generate report |
 
-Proposed example:
+The local proxy additionally exposes `GET /connection`. Cloud requests require IAM signing; do not expose the local proxy publicly. API schema is authoritative for request bodies.
 
-```json
-{
-  "mission_id": "MSN-001",
-  "name": "Warehouse Inspection",
-  "description": "Inspect warehouse area A",
-  "mission_type": "inspection",
-  "status": "pending",
-  "priority": 1,
-  "parameters": {"target_area": "A"},
-  "created_at": "2026-11-26T12:00:00Z",
-  "updated_at": "2026-11-26T12:00:00Z"
-}
-```
+## Storage and security
 
----
+- `missionhub-missions`: partition key `mission_id`; mission parameters, state, assigned robot, progress, timestamps and result.
+- `missionhub-robots`: partition key `robot_id`; capabilities, battery and heartbeat.
+- `missionhub-results-<account-id>/missions/<mission-id>/result.json`: execution report.
+- `missionhub-deployments-<account-id>`: deployment artifacts.
+- HTTPS and SigV4, S3 Block Public Access and SSE-S3; local proxy keeps AWS credentials out of browser code. Conditional state updates prevent invalid transitions. Application-level multi-user authorization and robot-specific identities are not implemented.
 
-## API Design
-
-### Implemented infrastructure endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/` | Application information |
-| GET | `/health` | Application liveness |
-| GET | `/ready` | DynamoDB table readiness (200 or 503) |
-| GET | `/docs` | Swagger UI HTML |
-| GET | `/openapi.json` | OpenAPI schema |
-
-### Planned Mission CRUD endpoints
-
-| Method | Endpoint | Operation | Proposed success status |
-|---|---|---|---|
-| POST | `/missions` | Create a mission | 201 |
-| GET | `/missions/{mission_id}` | Read a mission | 200 |
-| PATCH | `/missions/{mission_id}` | Update a mission | 200 |
-| DELETE | `/missions/{mission_id}` | Delete a mission | 204 |
-| GET | `/missions` | List missions | 200 |
-
-These CRUD routes are design specifications for subsequent development, not implemented endpoints in the Week 12 starter code.
-
----
-
-## Repository Structure
-
-```text
-missionhub/
-├── backend/
-│   ├── app/
-│   │   ├── core/
-│   │   │   ├── config.py
-│   │   │   └── dynamodb.py
-│   │   ├── modules/missions/   # Reserved for mission domain
-│   │   ├── handler.py          # Lambda entry point
-│   │   └── main.py             # FastAPI application
-│   ├── tests/
-│   ├── pyproject.toml
-│   └── uv.lock
-├── docs/architecture/
-├── infrastructure/
-│   └── validation.yaml         # CloudFormation feasibility template
-├── scripts/
-│   ├── build-lambda.sh
-│   └── smoke-test-cloud.py
-├── frontend/                   # Planned
-├── simulator/                  # Planned
-├── compose.yaml
-├── .env.example
-└── README.md
-```
-
-Empty directories may not appear in a fresh Git clone.
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- Python 3.12
-- uv
-- Docker Engine and Docker Compose
-- AWS CLI v2
-- Git
-
-From the repository root:
+## Testing and evidence
 
 ```bash
-cp .env.example .env
-cd backend
-uv sync --locked
-cd ..
-docker compose up -d dynamodb-local
+(cd backend && uv run python -m pytest -v && uv run ruff check .)
 ```
 
-DynamoDB Local is exposed only on `127.0.0.1:8001`; FastAPI uses port `8000`.
+Final validation recorded **48 passing tests** and successful Ruff checks (two non-blocking deprecation warnings). The cloud inspection simulation completed at 100%, with a 60-second configured duration and 69 seconds between stored start and finish times. See [testing evidence index](docs/testing/README.md) for functional, persistence, security and recovery tests and [performance results](docs/testing/performance.md) for the benchmarks.
 
-On a newly created volume, if DynamoDB logs report `unable to open database file` and the data directory is owned by root, repair ownership before continuing. The UID/GID below matches the image used during development; verify it with `docker exec missionhub-dynamodb id` if using another image version.
+## Repository layout
 
-```bash
-docker exec -u 0 missionhub-dynamodb chown -R 1000:1000 /home/dynamodblocal/data
-docker compose restart dynamodb-local
-```
+- `backend/`: FastAPI, Lambda adapter, domain logic, tests and locked dependencies.
+- `frontend/`: React/TypeScript/Vite dashboard and Prettier configuration.
+- `ros2_ws/`: ROS 2 agent, simulated executor and action interface.
+- `infrastructure/`: CloudFormation templates and experimental Mosquitto configuration.
+- `scripts/`: startup, deployment, proxy, smoke tests and benchmarks.
+- `benchmarks/`: measured JSON results.
+- `docs/`: architecture, deployment instructions and testing evidence.
 
-### Provision the local table
+## Limitations and future work
 
-The following helper uses dummy credentials and explicitly targets the local endpoint. It does not use AWS Sandbox credentials.
-
-```bash
-local_dynamodb() {
-  env -u AWS_PROFILE -u AWS_SESSION_TOKEN \
-    AWS_ACCESS_KEY_ID=localdev \
-    AWS_SECRET_ACCESS_KEY=localdev \
-    AWS_EC2_METADATA_DISABLED=true \
-    NO_PROXY=localhost,127.0.0.1 \
-    aws dynamodb "$@" \
-    --endpoint-url http://127.0.0.1:8001 \
-    --region us-east-1 --no-cli-pager
-}
-
-local_dynamodb list-tables
-
-# Run create-table only if missionhub-missions does not already exist.
-local_dynamodb create-table \
-  --table-name missionhub-missions \
-  --attribute-definitions AttributeName=mission_id,AttributeType=S \
-  --key-schema AttributeName=mission_id,KeyType=HASH \
-  --billing-mode PAY_PER_REQUEST
-
-local_dynamodb wait table-exists --table-name missionhub-missions
-```
-
-### Run the backend
-
-```bash
-cd backend
-uv run uvicorn app.main:app --reload
-```
-
-In a separate terminal:
-
-```bash
-curl http://127.0.0.1:8000/health
-curl http://127.0.0.1:8000/ready
-```
-
-Swagger UI: <http://127.0.0.1:8000/docs>
-
----
-
-## Testing
-
-From the `backend` directory:
-
-```bash
-uv run ruff check .
-uv run python -m pytest -v
-```
-
-Week 12 validation recorded nine passing automated tests and a successful Ruff check. Tests cover Lambda event routing, application liveness, DynamoDB readiness using Moto, and HTTP error handling. Two non-blocking dependency deprecation warnings were observed.
-
----
-
-## AWS Deployment
-
-MissionHub uses a hybrid deployment strategy compatible with AWS Academy Sandbox.
-
-Supporting infrastructure is provisioned using CloudFormation, while initial Lambda provisioning is performed through the AWS Management Console.
-
-After the initial setup, application deployment can be performed automatically:
-
-```bash
-./scripts/deploy-sandbox.sh
-```
-
-The deployment pipeline includes code quality checks, automated testing, Lambda packaging, S3 artifact storage, deployment integrity verification, and cloud smoke testing.
-
-For detailed setup instructions, see the
-[AWS Sandbox Deployment Guide](docs/deployment/aws-sandbox.md).
-
----
-
-## Roadmap
-
-- [x] Backend and serverless infrastructure foundation
-- [x] DynamoDB integration and readiness checks
-- [x] Lambda packaging and initial cloud deployment
-- [x] Cloud connectivity testing and monitoring
-- [x] CloudFormation feasibility test
-- [x] Infrastructure deployment automation (hybrid)
-- [ ] Mission CRUD and domain logic
-- [ ] Robot registration and mission orchestration
-- [ ] Virtual robot simulation and telemetry
-- [ ] Operator dashboard and client authentication
-- [ ] S3 artifact storage and SNS notifications
-
+Simulation only; no physical flight/control validation. REST polling remains the production path. Recovery tests cover temporary local process interruption and application restart, not regional AWS outages or mid-mission exactly-once recovery. MQTT client, event protocol and local/cloud broker smoke tests are experimental; MQTT gateway, durable acknowledgements, deduplication and WebSocket dashboard remain future work. SNS is not deployed.

@@ -1,0 +1,28 @@
+[
+    {
+        "name": "Autonomous Infrastructure Inspection",
+        "description": "Simulated autonomous drone inspection of building infrastructure.",
+        "mission_type": "inspection",
+        "priority": 4,
+        "parameters": {
+            "duration_seconds": 60,
+            "target": "Building A \u2013 Inspection Zone"
+        },
+        "mission_id": "b753d344-f898-4ac1-b1da-cb7eb0279ac8",
+        "status": "completed",
+        "created_at": "2026-12-10T12:51:30.064117Z",
+        "updated_at": "2026-12-10T12:54:13.670471Z",
+        "assigned_robot_id": "robot-001",
+        "progress": 100,
+        "current_stage": "Mission completed",
+        "started_at": "2026-12-10T12:53:03.650128Z",
+        "completed_at": "2026-12-10T12:54:12.824166Z",
+        "result": {
+            "duration_seconds": 60,
+            "message": "Mission executed successfully",
+            "mission_type": "inspection",
+            "simulated": true,
+            "success": true
+        }
+    }
+]

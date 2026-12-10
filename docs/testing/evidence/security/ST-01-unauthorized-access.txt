@@ -1,0 +1,9 @@
+HTTP/1.1 403 Forbidden
+Date: Thu, 10 Dec 2026 13:10:21 GMT
+Content-Type: application/json
+Content-Length: 23
+Connection: keep-alive
+x-amzn-RequestId: e83b7a1f-61f0-411e-bbe3-d83a7e19cc10
+x-amzn-ErrorType: AccessDeniedException
+
+{"Message":"Forbidden"}

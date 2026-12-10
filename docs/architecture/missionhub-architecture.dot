@@ -1,0 +1,8 @@
+digraph MissionHub {
+ graph [rankdir=LR,bgcolor="white",pad=.3,nodesep=.45,ranksep=.8,fontname="DejaVu Sans",labelloc=t,label="MissionHub | As-built serverless architecture",fontsize=22];
+ node [shape=box,style="rounded,filled",fillcolor="#F1F5F9",color="#94A3B8",fontname="DejaVu Sans",fontsize=11,margin=".18,.12"];
+ edge [fontname="DejaVu Sans",fontsize=10,color="#475569",fontcolor="#334155"];
+ subgraph cluster_local { label="Operator laptop / edge"; color="#94A3B8"; style=rounded; browser [label="React dashboard\nVite :5173"]; proxy [label="FastAPI dashboard proxy\n127.0.0.1:8002"]; agent [label="ROS 2 agent\nREST client / heartbeat"]; executor [label="ROS 2 action executor\nSimulated mission"]; browser -> proxy [label="REST / polling"]; agent -> executor [dir=both,label="ROS 2 actions"]; }
+ subgraph cluster_aws { label="AWS Learner Lab | us-east-1"; color="#D97706"; style=rounded; url [label="Lambda Function URL\nAWS_IAM",fillcolor="#FFF4E5"]; lambda [label="AWS Lambda\nMangum + FastAPI",fillcolor="#FFF4E5"]; db [label="DynamoDB\nMissions + Robots",fillcolor="#E8F0FE"]; s3 [label="Amazon S3\nExecution reports",fillcolor="#E8F5E9"]; logs [label="CloudWatch\nInvocation logs",fillcolor="#F3E8FF"]; url -> lambda; lambda -> db [dir=both,label="Read / write"]; lambda -> s3 [dir=both,label="JSON reports"]; lambda -> logs [label="Logs / metrics"]; }
+ proxy -> url [label="HTTPS / SigV4"]; agent -> url [label="HTTPS / SigV4"];
+}

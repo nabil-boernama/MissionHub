@@ -1,0 +1,7 @@
+HTTP/1.1 409 Conflict
+date: Thu, 10 Dec 2026 13:11:28 GMT
+server: uvicorn
+content-length: 92
+content-type: application/json
+
+{"detail":"HTTP 409: {\"detail\":\"Invalid mission state, robot assignment, or progress\"}"}

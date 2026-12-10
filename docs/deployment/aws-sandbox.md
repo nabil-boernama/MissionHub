@@ -40,6 +40,8 @@ All AWS resources must be deployed in `us-east-1`.
 
 ## 4. Initial Infrastructure Setup
 
+Recommended: run `./scripts/bootstrap-sandbox.sh` from the repository root and follow its interactive instructions. The manual outline below is a reference; the current bootstrap script is authoritative for both S3 buckets, both DynamoDB tables and Lambda configuration.
+
 Initial setup is required whenever a new Sandbox session
 starts and previous resources are no longer available.
 
@@ -94,7 +96,7 @@ aws cloudformation deploy \
 
 The stack provisions:
 
-- DynamoDB table: `missionhub-missions`
+- DynamoDB tables: `missionhub-missions` and `missionhub-robots`
 - CloudWatch log group: `/aws/lambda/missionhub-api`
 
 ### 4.4. Create Lambda Function
@@ -123,6 +125,8 @@ Configure the following environment variables:
 | APP_ENV | production |
 | APP_DEBUG | false |
 | DYNAMODB_MISSIONS_TABLE | missionhub-missions |
+| DYNAMODB_ROBOTS_TABLE | missionhub-robots |
+| S3_RESULTS_BUCKET | missionhub-results-<account-id> |
 
 Do not configure static AWS credentials or a local
 DynamoDB endpoint in Lambda.
@@ -235,3 +239,7 @@ provided access methods without modifying IAM policies.
   least-privilege production execution role.
 - Full infrastructure provisioning requires additional
   IAM permissions.
+
+## 11. Run and clean up
+
+Use `./scripts/start-cloud.sh` after completing local setup in the root README. See [cleanup](cleanup.md) after recording evidence.
