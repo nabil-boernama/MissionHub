@@ -49,10 +49,13 @@ async def proxy(path: str, request: Request):
     payload = None
 
     if request.method in {"POST", "PATCH"}:
-        try:
-            payload = await request.json()
-        except ValueError as exc:
-            raise HTTPException(400, "Invalid JSON") from exc
+        body = await request.body()
+
+        if body:
+            try:
+                payload = json.loads(body)
+            except ValueError as exc:
+                raise HTTPException(400, "Invalid JSON") from exc
 
     try:
         result = await run_in_threadpool(
